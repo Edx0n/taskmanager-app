@@ -1,0 +1,48 @@
+﻿import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+const useTaskStore = create(
+  persist(
+    (set, get) => ({
+      tasks: [
+        { id: '1', title: 'Plan weekly content', description: 'Outline blog posts and social media updates for next week.', category: 'Marketing', priority: 'High', completed: false, dueDate: '2023-11-20' },
+        { id: '2', title: 'Review Q3 financial report', description: 'Analyze revenue and expenditure for the third quarter.', category: 'Finance', priority: 'High', completed: false, dueDate: '2023-11-22' },
+        { id: '3', title: 'Update project documentation', description: 'Add new features and bug fixes to the project's technical documentation.', category: 'Development', priority: 'Medium', completed: true, dueDate: '2023-11-15' },
+        { id: '4', title: 'Schedule team sync-up', description: 'Find a suitable time for the weekly team meeting.', category: 'Meetings', priority: 'Low', completed: false, dueDate: '2023-11-21' },
+        { id: '5', title: 'Research new UI frameworks', description: 'Explore options like Tailwind CSS or Chakra UI for future projects.', category: 'Development', priority: 'Medium', completed: false, dueDate: '2023-11-25' }
+      ],
+      categories: ['Marketing', 'Finance', 'Development', 'Meetings', 'Personal'],
+      filterCategory: 'All',
+      filterPriority: 'All',
+      searchTerm: '',
+
+      addTask: (task) => set((state) => ({ tasks: [...state.tasks, { ...task, id: Date.now().toString(), completed: false }] })),
+      updateTask: (updatedTask) => set((state) => ({
+        tasks: state.tasks.map((task) =>
+          task.id === updatedTask.id ? { ...task, ...updatedTask } : task
+        ),
+      })),
+      deleteTask: (id) => set((state) => ({ tasks: state.tasks.filter((task) => task.id !== id) })),
+      toggleTaskCompletion: (id) => set((state) => ({
+        tasks: state.tasks.map((task) =>
+          task.id === id ? { ...task, completed: !task.completed } : task
+        ),
+      })),
+      addCategory: (newCategory) => set((state) => {
+        if (!state.categories.includes(newCategory) && newCategory.trim() !== '') {
+          return { categories: [...state.categories, newCategory] };
+        }
+        return state;
+      }),
+      setFilterCategory: (category) => set({ filterCategory: category }),
+      setFilterPriority: (priority) => set({ filterPriority: priority }),
+      setSearchTerm: (term) => set({ searchTerm: term }),
+    }),
+    {
+      name: 'task-manager-storage',
+      getStorage: () => localStorage,
+    }
+  )
+);
+
+export default useTaskStore;
